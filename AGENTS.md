@@ -9,7 +9,7 @@ traffic when a direct tunnel is impossible, and **Proxy** (`proxy/`) is the
 identity-aware proxy behind Agent Network.
 
 This file applies to the whole repository, and is the single source of truth for
-agent guidance here. `CLAUDE.md` is a one-line pointer to it — keep the guidance
+agent guidance here. `CLAUDE.md` only imports it, so keep the guidance
 in this file, not duplicated there.
 
 ## Contents
@@ -92,8 +92,8 @@ PRIV_RUN=TestNftablesManager PRIV_PKGS=./client/firewall/nftables/... make test-
 ./flow/proto/generate.sh
 
 # Run locally (lab only, never on a machine you rely on)
-sudo ./client/netbird up --log-level debug --log-file console
-sudo ./client/netbird down                   # teardown: restores routing, firewall, DNS
+sudo ./client/client up --log-level debug --log-file console
+sudo ./client/client down                    # teardown: restores routing, firewall, DNS
 ./signal/signal run --log-level debug --log-file console
 ./management/management management --log-level debug --log-file console --config ./management.json
 ```
@@ -127,7 +127,7 @@ netbird/
 │                        settings, store, http (REST), idp, integrations, migration
 ├── signal/              handshake broker (peer/, server/)
 ├── relay/               relay service (protocol/, server/, healthcheck/)
-├── proxy/               identity-aware proxy (llm/, acme/, accesslog/, middleware/, tcp/, udp/)
+├── proxy/               identity-aware proxy (internal/: llm/, acme/, accesslog/, middleware/, tcp/, udp/)
 ├── agent-network/       Agent Network overview
 ├── shared/              imported by both agent and services
 │   ├── management/      proto/, client/, http/api (OpenAPI + generated types)
@@ -590,7 +590,7 @@ up, and the 250-character budget does not apply to them.
   still suspended. Sequential subtests finish inside `t.Run`, so `defer` is safe
   there, but `t.Cleanup` works in both cases.
 - **Explanatory comments in tests are welcome.** Describe the scenario being set
-  up; the comment budget below does not apply to them.
+  up; the comment [length budget](#length-budget) does not apply to them.
 
 ```go
 server, err := StartTestServer()
@@ -647,8 +647,7 @@ assert.Equal(t, expectedResult, result, "Result should match expected")
 
 - **Keep the PR description short.** Under 1000 words on top of the template's
   own text, and usually far less — a few paragraphs. Reviewers read the diff;
-  the description exists to explain what the diff cannot say for itself. This is
-  well below what an agent will produce by default, so cut before you post.
+  the description exists to explain what the diff cannot say for itself.
 
 - **Body: why before what.** Lead with the problem and the reason for this
   approach, then the shape of the change. No bullet list of files changed, no
